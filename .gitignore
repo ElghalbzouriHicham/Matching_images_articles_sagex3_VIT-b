@@ -1,0 +1,8 @@
+blobs_export/
+index_rembg/
+index2/
+matching-images-articles-vit-b/
+venv/
+*.jpeg
+*.jpg
+__pycache__/

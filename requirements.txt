@@ -1,0 +1,29 @@
+# ============================================================
+#  Requirements — Article Image Matcher
+#  Installation : pip install -r requirements.txt
+# ============================================================
+
+# Deep Learning & CLIP
+torch>=2.0.0
+torchvision>=0.15.0
+git+https://github.com/openai/CLIP.git
+
+# Recherche vectorielle
+faiss-cpu>=1.7.4
+# Pour GPU : remplacer faiss-cpu par faiss-gpu
+
+# Traitement d'images
+Pillow>=10.0.0
+
+# API REST
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# Utilitaires
+numpy>=1.24.0
+tqdm>=4.65.0
+pydantic>=2.0.0
+
+# Optionnel - Interface web (Phase 3)
+# streamlit>=1.28.0

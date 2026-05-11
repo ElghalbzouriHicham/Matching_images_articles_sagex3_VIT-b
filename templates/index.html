@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Article Matcher — Sage X3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════ HEADER ══════════════════════ -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">ArticleMatcher</span>
+        <span class="logo-sub">Sage X3</span>
+      </div>
+      <div class="header-meta">
+        <div class="status-dot" id="statusDot"></div>
+        <span class="status-label" id="statusLabel">Connexion…</span>
+        <div class="stat-pill" id="statCount">— articles</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════ MAIN ══════════════════════ -->
+  <main class="main">
+
+    <!-- ─── Colonne gauche : Requête ─── -->
+    <section class="panel panel-upload">
+
+      <div class="panel-title">
+        <span class="panel-num">01</span>
+        Requête de matching
+      </div>
+
+      <!-- Mode pills -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="trimodal">Image + Texte</button>
+        <button class="mode-tab" data-mode="image">Image seule</button>
+        <button class="mode-tab" data-mode="text">Texte seul</button>
+      </div>
+
+      <!-- ── Bloc image ── -->
+      <div class="input-block" id="blockImage">
+        <div class="input-block-label">
+          <span class="block-icon">◻</span>
+          Photo article fournisseur
+          <span class="badge-optional" id="badgeImageOpt">optionnel</span>
+        </div>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-icon" id="dropIcon">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="10" width="32" height="28" rx="3" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M16 28 L22 21 L27 26 L31 22 L38 30" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <circle cx="18" cy="18" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M24 4 L24 14 M20 8 L24 4 L28 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="drop-text" id="dropText">
+            Glissez une image ici<br/>
+            <span>ou cliquez pour parcourir</span>
+          </div>
+          <div class="drop-formats">JPG · PNG · WEBP · BMP</div>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+          <div class="preview-wrap" id="previewWrap" style="display:none">
+            <img id="previewImg" src="" alt="Aperçu" />
+            <button class="btn-clear" id="btnClear" title="Supprimer">✕</button>
+          </div>
+        </div>
+        <div class="file-info" id="fileInfo" style="display:none">
+          <div class="fi-name" id="fiName"></div>
+          <div class="fi-size" id="fiSize"></div>
+        </div>
+      </div>
+
+      <!-- ── Bloc texte ── -->
+      <div class="input-block" id="blockText">
+        <div class="input-block-label">
+          <span class="block-icon">◈</span>
+          Informations textuelles
+          <span class="badge-optional" id="badgeTextOpt">optionnel</span>
+        </div>
+
+        <div class="text-inputs">
+          <div class="text-field-wrap">
+            <label class="text-field-label" for="inputDesignation">
+              Désignation
+              <span class="field-hint">partielle ou complète</span>
+            </label>
+            <div class="text-input-inner">
+              <span class="text-input-icon">📝</span>
+              <input
+                type="text"
+                id="inputDesignation"
+                class="text-input"
+                placeholder="ex: NVR 16 PORTS POE 4K"
+                autocomplete="off"
+              />
+              <button class="input-clear-btn" id="btnClearDesig" title="Effacer" style="display:none">✕</button>
+            </div>
+          </div>
+
+          <div class="text-field-wrap">
+            <label class="text-field-label" for="inputMarque">
+              Marque
+              <span class="field-hint">partielle ou complète</span>
+            </label>
+            <div class="text-input-inner">
+              <span class="text-input-icon">🏷</span>
+              <input
+                type="text"
+                id="inputMarque"
+                class="text-input"
+                placeholder="ex: HIKVISION"
+                autocomplete="off"
+              />
+              <button class="input-clear-btn" id="btnClearMarque" title="Effacer" style="display:none">✕</button>
+            </div>
+          </div>
+
+          <!-- Indicateur fusion en temps réel -->
+          <div class="fusion-indicator" id="fusionIndicator">
+            <div class="fusion-bar-wrap">
+              <div class="fusion-segment" id="fsImg" style="width:0%">
+                <span>Image</span>
+              </div>
+              <div class="fusion-segment" id="fsDesig" style="width:0%">
+                <span>Désig.</span>
+              </div>
+              <div class="fusion-segment" id="fsMarque" style="width:0%">
+                <span>Marque</span>
+              </div>
+            </div>
+            <div class="fusion-legend" id="fusionLegend">Aucune entrée</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-row">
+        <label class="opt-label">Résultats</label>
+        <div class="slider-wrap">
+          <input type="range" id="topK" min="1" max="12" value="6" />
+          <span id="topKVal">6</span>
+        </div>
+      </div>
+
+      <!-- Bouton lancer -->
+      <button class="btn-search" id="btnSearch" disabled>
+        <span class="btn-icon">◈</span>
+        Lancer la recherche
+      </button>
+
+    </section>
+
+    <!-- ─── Colonne droite : Résultats ─── -->
+    <section class="panel panel-results" id="panelResults">
+
+      <div class="panel-title">
+        <span class="panel-num">02</span>
+        Résultats du matching
+        <span class="results-meta" id="resultsMeta" style="display:none"></span>
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">◫</div>
+        <p>Renseignez au moins une entrée<br/>pour démarrer la recherche</p>
+      </div>
+
+      <div class="loader-wrap" id="loaderWrap" style="display:none">
+        <div class="loader-ring"></div>
+        <div class="loader-text" id="loaderText">Analyse en cours…</div>
+      </div>
+
+      <div class="results-grid" id="resultsGrid" style="display:none"></div>
+
+      <div class="error-state" id="errorState" style="display:none">
+        <span class="error-icon">⚠</span>
+        <span id="errorMsg"></span>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ══════════════════════ MODAL détail ══════════════════════ -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-body">
+        <div class="modal-img-wrap">
+          <img id="modalImg" src="" alt="" />
+          <div class="modal-no-img" id="modalNoImg" style="display:none">◻</div>
+        </div>
+        <div class="modal-info">
+          <div class="modal-rank" id="modalRank"></div>
+          <div class="modal-code" id="modalCode"></div>
+          <div class="modal-rows" id="modalRows"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
